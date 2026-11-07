@@ -36,7 +36,13 @@
 }
 
 .wheel-overlay {
+  /* Top-layer popover: UA box reset; top/left/height are set inline from the trigger's rect. */
   position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
   width: 64px;
   border-radius: var(--unit-2);
   background: var(--v-color-surface);
@@ -44,7 +50,6 @@
   outline-offset: var(--v-outline-offset);
   box-shadow: var(--v-shadow-outer-2);
   overflow: hidden;
-  z-index: var(--v-wheel-select-z-index);
 }
 
 .wheel-center-band {

@@ -11,10 +11,6 @@
   border-radius: var(--unit-2);
   anchor-name: var(--v-dropdown-anchor);
 
-  &.open {
-    z-index: var(--v-dropdown-z-index);
-  }
-
   &.select-mode {
     cursor: pointer;
   }
@@ -52,12 +48,18 @@
 }
 
 .dropdown-list {
+  /* Top-layer popover: UA box reset, then pinned under the field by CSS anchoring. */
   position: fixed;
   position-anchor: var(--v-dropdown-anchor);
+  inset: auto;
   top: anchor(bottom);
   right: anchor(right);
   width: anchor-size(width);
-  z-index: calc(var(--v-dropdown-z-index) + 1);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
   border-radius: var(--unit-2);
   max-height: 200px;
   overflow-y: auto;

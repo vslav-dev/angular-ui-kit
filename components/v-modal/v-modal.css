@@ -2,32 +2,41 @@
 }
 
 .modal-container {
-  /* Centered via flexbox, not top/left/transform: a `transform` on an
-     ancestor creates a new containing block for `position: fixed`
-     descendants, which broke any fixed-positioned overlay rendered inside
-     modal content (e.g. v-tooltip) — its coordinates are computed against
-     the real viewport via getBoundingClientRect(), so they only line up
-     correctly when nothing between it and the viewport is transformed. */
-  position: fixed;
-  inset: 0;
-  z-index: var(--v-modal-z-index);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  /* A modal <dialog> lives in the browser's top layer: it stacks above everything, nested modals
+     stack in order of opening, and ancestors' overflow/transform cannot clip or move it.
+     The UA box (margins, padding, border, background, size caps) is reset so the dialog is a bare
+     full-viewport flex that centers the card; a click on the dialog itself is a click outside the card. */
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
   cursor: default;
-  /* This box now spans the whole viewport (unlike the old shrink-to-fit
-     translate-centered box), so it must be transparent to clicks itself —
-     otherwise it, not the click-outside-to-close backdrop element sitting
-     underneath, would catch every click anywhere on screen, including the
-     empty space around the card, and outside-click close would stop working. */
-  pointer-events: none;
+
+  &[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    transition: background-color 0.15s;
+  }
+
+  &.undimmed::backdrop {
+    background: transparent;
+  }
 }
 
 .modal-content {
   width: var(--v-modal-width, 400px);
-  /* modal-container centers via align-items/justify-content now (see above),
-     so it no longer caps this box's size the way the old max-width/max-height
-     on modal-container did — without these, tall content grows unbounded
+  /* modal-container only centers; without these caps tall content grows unbounded
      past the viewport instead of triggering modal-body's overflow-y: auto. */
   max-width: 100vw;
   max-height: 100dvh;
@@ -37,7 +46,6 @@
   min-height: 0;
   overflow: visible;
   padding: var(--v-modal-padding-y, var(--unit-2)) var(--v-modal-padding-x, var(--unit-2));
-  pointer-events: auto;
 }
 
 .modal-content::before {

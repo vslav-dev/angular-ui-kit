@@ -2,11 +2,8 @@ import {
   Component,
   computed,
   effect,
-  inject,
   input,
   model,
-  OnDestroy,
-  OnInit,
   output,
   signal,
   untracked,
@@ -14,7 +11,7 @@ import {
 } from '@angular/core';
 import { IconName, VIcon } from '@ui-kit/components/v-icon/v-icon';
 import { VInput } from '@ui-kit/components/v-input/v-input';
-import { LayerController, PARENT_LAYER_ID, ZLayerService } from '@ui-kit/services/z-layer.service';
+import { VTopLayerDirective } from '@ui-kit/directives/top-layer.directive';
 
 export const ddExpandDirection = {
   Left: 'left',
@@ -49,13 +46,12 @@ let uniqueId = 0;
   templateUrl: './v-dropdown.html',
   styleUrl: './v-dropdown.css',
   host: {
-    '[style.--v-dropdown-z-index]': 'zIndex$$()',
     '[style.--v-dropdown-anchor]': 'anchorName',
     '[attr.expand-direction]': 'expandDirection()',
   },
-  imports: [VInput, VIcon],
+  imports: [VInput, VIcon, VTopLayerDirective],
 })
-export class VDropdown implements OnInit, OnDestroy {
+export class VDropdown {
   public readonly mode = input<DropdownMode>(DropdownMode.Search);
   public readonly label = input<string>('');
   public readonly labelRight = input<string>('');
@@ -98,16 +94,11 @@ export class VDropdown implements OnInit, OnDestroy {
   protected readonly isOpen$$ = signal(false);
   protected readonly filteredItems$$ = signal<DropdownItem[]>([]);
   protected readonly validationError$$ = signal('');
-  protected readonly zIndex$$ = signal(100);
-  // The list is position: fixed (escapes overflow clipping) and CSS-anchored to this name, so it follows the field through layout shifts.
+  // The list is a top-layer popover (escapes overflow clipping, stacks above everything) CSS-anchored to this name, so it follows the field through layout shifts.
   protected readonly anchorName = `--v-dropdown-anchor-${++uniqueId}`;
 
   // The last value this component has accounted for, either emitted by itself or taken from the model; a model change equal to it is an echo.
   private knownValue = '';
-  private layerController?: LayerController;
-
-  private readonly zLayerService = inject(ZLayerService);
-  private readonly parentLayerId = inject(PARENT_LAYER_ID, { optional: true }) ?? undefined;
 
   private readonly syncFromModelEffect = effect(() => {
     const value = this.value() ?? '';
@@ -120,14 +111,6 @@ export class VDropdown implements OnInit, OnDestroy {
       this.validateInput();
     });
   });
-
-  public ngOnInit(): void {
-    this.registerLayer();
-  }
-
-  public ngOnDestroy(): void {
-    this.layerController?.destroy();
-  }
 
   protected readonly computedErrorMessage$$ = computed(() => {
     if (this.isOpen$$()) {
@@ -247,10 +230,5 @@ export class VDropdown implements OnInit, OnDestroy {
     } else {
       this.validationError$$.set('');
     }
-  }
-
-  private registerLayer(): void {
-    this.layerController = this.zLayerService.registerLayer('dropdown', this.parentLayerId);
-    this.zIndex$$.set(this.layerController.zIndex);
   }
 }

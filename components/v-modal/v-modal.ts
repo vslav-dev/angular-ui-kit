@@ -1,16 +1,6 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  OnDestroy,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, ElementRef, input, output, viewChild } from '@angular/core';
 import { VButton } from '@ui-kit/components/v-button/v-button';
-import { VBackdropDirective } from '@ui-kit/directives/backdrop.directive';
-import { LayerController, PARENT_LAYER_ID, ZLayerService } from '@ui-kit/services/z-layer.service';
+import { MODAL_OPENED_EVENT } from '@ui-kit/directives/top-layer.directive';
 import { CssUnitOrRawValue, resolveCssUnitOrRawValue } from '@ui-kit/types';
 
 export const ModalDeviceType = {
@@ -27,25 +17,16 @@ export type ModalDeviceType = (typeof ModalDeviceType)[keyof typeof ModalDeviceT
   host: {
     '[style.--v-modal-width]': 'width$$()',
     '[style.--v-modal-border-radius]': 'borderRadiusString$$()',
-    '[style.--v-modal-z-index]': 'zIndex$$()',
     '[style.--v-modal-padding-x]': 'paddingXString$$()',
     '[style.--v-modal-padding-y]': 'paddingYString$$()',
-    '(document:keydown.escape)': 'onEscapeKey()',
   },
-  providers: [
-    {
-      provide: PARENT_LAYER_ID,
-      useFactory: (modal: VModal) => modal.layerId,
-      deps: [VModal],
-    },
-  ],
-  imports: [VButton, VBackdropDirective],
+  imports: [VButton],
 })
-export class VModal implements OnDestroy {
+export class VModal {
   public readonly deviceType = input<ModalDeviceType>();
   public readonly isOpen = input<boolean>(false);
   public readonly isCloseButtonVisible = input<boolean>(false);
-  // false: the page behind stays visible; clicking outside the modal still closes it.
+  // false: the page behind stays visible (transparent backdrop); clicking outside the modal still closes it.
   public readonly isBackdropDimmed = input<boolean>(true);
   public readonly width = input<string>('min(100vw, 400px)');
   public readonly mobileWidth = input<string>();
@@ -56,7 +37,6 @@ export class VModal implements OnDestroy {
   public readonly paddingY = input<CssUnitOrRawValue>();
 
   public readonly closeOutput = output<void>();
-  public readonly openOutput = output<void>();
 
   protected readonly width$$ = computed(() => this.getFinalWidth());
   protected readonly paddingX$$ = computed(() => this.paddingX() ?? this.padding() ?? 2);
@@ -66,39 +46,41 @@ export class VModal implements OnDestroy {
   protected readonly paddingYString$$ = computed(() => resolveCssUnitOrRawValue(this.paddingY$$()));
   protected readonly borderRadiusString$$ = computed(() => resolveCssUnitOrRawValue(this.borderRadius()));
 
-  protected readonly zIndex$$ = signal(100);
-  private layerController?: LayerController;
-  private readonly zLayerService = inject(ZLayerService);
+  protected readonly dialogElem = viewChild<ElementRef<HTMLDialogElement>>('dialogElem');
 
-  private readonly isOpenEffect$$ = effect(() => {
-    const isOpen = this.isOpen();
-    if (isOpen && !this.layerController) {
-      this.registerLayer();
-      this.openOutput.emit();
-    }
+  // A click closes the modal only when the press began on the backdrop too: dragging a text selection
+  // out of the card ends with a click on the backdrop, which must not close it.
+  private isPressStartedOnBackdrop = false;
+
+  // The dialog exists only while open. Entering the top layer makes the browser stack nested modals,
+  // dim and inert everything below the topmost one, and return focus on close.
+  private readonly showDialogEffect = effect(() => {
+    const dialog = this.dialogElem()?.nativeElement;
+    if (!dialog || dialog.open) return;
+
+    dialog.showModal();
+    document.dispatchEvent(new Event(MODAL_OPENED_EVENT));
   });
 
-  public get layerId(): string | undefined {
-    return this.layerController?.id;
+  protected onCancel(event: Event): void {
+    event.preventDefault();
+    this.closeModal();
   }
 
-  public ngOnDestroy(): void {
-    this.layerController?.destroy();
+  protected onPointerDown(event: PointerEvent): void {
+    this.isPressStartedOnBackdrop = event.target === this.dialogElem()?.nativeElement;
   }
 
-  protected onEscapeKey(): void {
-    if (this.isOpen()) {
+  protected onClick(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.isPressStartedOnBackdrop && event.target === this.dialogElem()?.nativeElement) {
       this.closeModal();
     }
+    this.isPressStartedOnBackdrop = false;
   }
 
   protected closeModal(): void {
     this.closeOutput.emit();
-  }
-
-  private registerLayer(): void {
-    this.layerController = this.zLayerService.registerLayer('modal');
-    this.zIndex$$.set(this.layerController.zIndex);
   }
 
   private getFinalWidth(): string {

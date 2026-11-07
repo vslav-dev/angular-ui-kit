@@ -47,7 +47,8 @@
   </v-input>
 
   @if (isOpen$$() && filteredItems$$().length > 0) {
-    <div class="dropdown-list"
+    <div vTopLayer
+         class="dropdown-list"
          [style.min-width]="minDropdownWidth() || null">
       @for (item of filteredItems$$(); track item.value) {
         <div class="dropdown-item"
@@ -75,7 +76,8 @@
   }
 
   @if (isOpen$$() && filteredItems$$().length === 0 && displayText$$()) {
-    <div class="dropdown-list"
+    <div vTopLayer
+         class="dropdown-list"
          [style.min-width]="minDropdownWidth() || null">
       <div class="dropdown-item empty">
         No items found

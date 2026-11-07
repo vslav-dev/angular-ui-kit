@@ -1,9 +1,11 @@
 @if (isOpen()) {
-  <div class="modal-container"
-       [vBackdrop]="isOpen()"
-       [isDimmed]="isBackdropDimmed()"
-       (backdropClick)="closeModal()"
-       (click)="$event.stopPropagation()">
+  <dialog #dialogElem
+          class="modal-container"
+          [class.undimmed]="!isBackdropDimmed()"
+          (cancel)="onCancel($event)"
+          (close)="closeModal()"
+          (pointerdown)="onPointerDown($event)"
+          (click)="onClick($event)">
     <div class="modal-content">
       @if (isCloseButtonVisible()) {
         <v-button class="v-flat close-button"
@@ -30,5 +32,5 @@
 
       <ng-content select="[v-footer]" />
     </div>
-  </div>
+  </dialog>
 }

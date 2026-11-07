@@ -1,13 +1,5 @@
-import {
-  Component,
-  ElementRef,
-  inject,
-  input,
-  OnDestroy,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { LayerController, PARENT_LAYER_ID, ZLayerService } from '@ui-kit/services/z-layer.service';
+import { Component, ElementRef, input, OnDestroy, signal, viewChild } from '@angular/core';
+import { VTopLayerDirective } from '@ui-kit/directives/top-layer.directive';
 import { computeTooltipPosition } from './tooltip-position';
 
 @Component({
@@ -15,10 +7,10 @@ import { computeTooltipPosition } from './tooltip-position';
   templateUrl: './v-tooltip.html',
   styleUrl: './v-tooltip.css',
   host: {
-    '[style.--v-tooltip-z-index]': 'zIndex',
     '[class.fill]': 'fill()',
     '[class.no-wrap]': 'noWrap()',
   },
+  imports: [VTopLayerDirective],
 })
 export class VTooltip implements OnDestroy {
   // When true, the trigger stretches to fill its positioned parent instead
@@ -39,18 +31,10 @@ export class VTooltip implements OnDestroy {
   protected readonly fixedTop$$ = signal(0);
   protected readonly fixedLeft$$ = signal(0);
 
-  private readonly zLayerService = inject(ZLayerService);
-  private readonly layerController: LayerController = this.zLayerService.registerLayer(
-    'tooltip',
-    inject(PARENT_LAYER_ID, { optional: true }) ?? undefined,
-  );
-
-  protected readonly zIndex = this.layerController.zIndex;
   private outsideTouchListener: ((event: TouchEvent) => void) | null = null;
 
   public ngOnDestroy(): void {
     this.stopWatchingOutsideTouch();
-    this.layerController.destroy();
   }
 
   protected open(): void {

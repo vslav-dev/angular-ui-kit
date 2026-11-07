@@ -5,7 +5,8 @@
         (click)="togglePicker()">{{ currentLabel() }}</button>
 
 @if (isOpen$$()) {
-  <div class="wheel-overlay"
+  <div vTopLayer
+       class="wheel-overlay"
        [style.top.px]="overlayTop$$()"
        [style.left.px]="overlayLeft$$()"
        [style.height.px]="windowHeightPx()">

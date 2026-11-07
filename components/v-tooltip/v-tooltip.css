@@ -29,8 +29,11 @@
 }
 
 .panel {
+  /* Top-layer popover: UA box reset; top/left are set inline from the trigger's rect. */
   position: fixed;
-  z-index: var(--v-tooltip-z-index);
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   background: var(--v-color-surface-accent);
   color: var(--v-color-text);
   border: 1px solid var(--v-color-border-subtle);

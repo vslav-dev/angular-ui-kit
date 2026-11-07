@@ -1,15 +1,5 @@
-import {
-  Component,
-  ElementRef,
-  inject,
-  input,
-  OnDestroy,
-  model,
-  OnInit,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { LayerController, PARENT_LAYER_ID, ZLayerService } from '@ui-kit/services/z-layer.service';
+import { Component, ElementRef, inject, input, model, signal, viewChild } from '@angular/core';
+import { VTopLayerDirective } from '@ui-kit/directives/top-layer.directive';
 
 export interface WheelSelectItem {
   value: string;
@@ -29,12 +19,12 @@ function clamp(value: number, min: number, max: number): number {
   templateUrl: './v-wheel-select.html',
   styleUrl: './v-wheel-select.css',
   host: {
-    '[style.--v-wheel-select-z-index]': 'zIndex$$()',
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
-    '(document:keydown.escape)': 'onEscape()',
+    '(document:keydown.escape)': 'onEscape($event)',
   },
+  imports: [VTopLayerDirective],
 })
-export class VWheelSelect implements OnInit, OnDestroy {
+export class VWheelSelect {
   public readonly items = input.required<WheelSelectItem[]>();
   public readonly value = model<string>('');
   public readonly isDisabled = input<boolean>(false);
@@ -45,24 +35,11 @@ export class VWheelSelect implements OnInit, OnDestroy {
   protected readonly isOpen$$ = signal(false);
   protected readonly overlayTop$$ = signal(0);
   protected readonly overlayLeft$$ = signal(0);
-  protected readonly zIndex$$ = signal(100);
   protected readonly pendingIndex$$ = signal<number | null>(null);
 
   protected readonly rowHeightPx = ROW_HEIGHT_PX;
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly zLayerService = inject(ZLayerService);
-  private readonly parentLayerId = inject(PARENT_LAYER_ID, { optional: true }) ?? undefined;
-  private layerController: LayerController | null = null;
-
-  public ngOnInit(): void {
-    this.layerController = this.zLayerService.registerLayer('dropdown', this.parentLayerId);
-    this.zIndex$$.set(this.layerController.zIndex);
-  }
-
-  public ngOnDestroy(): void {
-    this.layerController?.destroy();
-  }
 
   protected onDocumentPointerDown(event: PointerEvent): void {
     if (!this.isOpen$$()) return;
@@ -71,8 +48,11 @@ export class VWheelSelect implements OnInit, OnDestroy {
     this.closePicker();
   }
 
-  protected onEscape(): void {
-    if (this.isOpen$$()) this.closePicker();
+  // preventDefault: Escape closes only the picker, not the modal dialog it may sit in.
+  protected onEscape(event: Event): void {
+    if (!this.isOpen$$()) return;
+    event.preventDefault();
+    this.closePicker();
   }
 
   protected currentLabel(): string {
@@ -119,17 +99,14 @@ export class VWheelSelect implements OnInit, OnDestroy {
   private openPicker(): void {
     const triggerRect = this.elementRef.nativeElement.getBoundingClientRect();
     const windowHeight = this.windowHeightPx();
-    const containingBlockRect = this.getFixedContainingBlockRect();
-    const offsetTop = containingBlockRect?.top ?? 0;
-    const offsetLeft = containingBlockRect?.left ?? 0;
 
     const idealTop = triggerRect.top + triggerRect.height / 2 - windowHeight / 2;
     const maxTop = Math.max(VIEWPORT_MARGIN_PX, window.innerHeight - windowHeight - VIEWPORT_MARGIN_PX);
-    this.overlayTop$$.set(clamp(idealTop, VIEWPORT_MARGIN_PX, maxTop) - offsetTop);
+    this.overlayTop$$.set(clamp(idealTop, VIEWPORT_MARGIN_PX, maxTop));
 
     const idealLeft = triggerRect.left + triggerRect.width / 2 - OVERLAY_WIDTH_PX / 2;
     const maxLeft = Math.max(VIEWPORT_MARGIN_PX, window.innerWidth - OVERLAY_WIDTH_PX - VIEWPORT_MARGIN_PX);
-    this.overlayLeft$$.set(clamp(idealLeft, VIEWPORT_MARGIN_PX, maxLeft) - offsetLeft);
+    this.overlayLeft$$.set(clamp(idealLeft, VIEWPORT_MARGIN_PX, maxLeft));
 
     const currentIndex = Math.max(
       0,
@@ -142,18 +119,6 @@ export class VWheelSelect implements OnInit, OnDestroy {
       const scrollEl = this.scrollElem()?.nativeElement;
       if (scrollEl) scrollEl.scrollTop = currentIndex * ROW_HEIGHT_PX;
     });
-  }
-
-  private getFixedContainingBlockRect(): DOMRect | null {
-    let el = this.elementRef.nativeElement.parentElement;
-    while (el && el !== document.documentElement) {
-      const style = window.getComputedStyle(el);
-      if (style.transform !== 'none' || style.filter !== 'none' || style.perspective !== 'none') {
-        return el.getBoundingClientRect();
-      }
-      el = el.parentElement;
-    }
-    return null;
   }
 
   private closePicker(): void {
