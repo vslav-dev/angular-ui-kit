@@ -2,7 +2,7 @@
 
 Simple modal window with customizable width, padding, and close button.
 
-Built on a native `<dialog>` opened with `showModal()`, so it lives in the browser's top layer: nested modals stack in order of opening, each dims everything below it, the page behind is inert, focus returns on close, and Escape closes only the topmost one. No z-index is involved. Dropdowns, tooltips and wheel pickers use `vTopLayer` (popover) for the same reason. While any modal is open the page does not scroll (`styles/top-layer.css`).
+Built on a native `<dialog>` opened with `showModal()`, so it lives in the browser's top layer: nested modals stack in order of opening, each dims everything below it, the page behind is inert, focus returns on close, and Escape closes only the topmost one. No z-index is involved. Dropdowns, tooltips and wheel pickers use `vTopLayer` (popover) for the same reason. While a modal is open the page behind does not scroll: the dialog is a full-viewport scroll container with `overscroll-behavior: contain`, so the root scrollbar stays and the layout does not shift.
 
 `isBackdropDimmed = false` keeps the backdrop transparent (the page stays visible but inert); clicking it still closes the modal.
 

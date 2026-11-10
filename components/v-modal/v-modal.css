@@ -15,7 +15,10 @@
   border: 0;
   background: transparent;
   color: inherit;
-  overflow: visible;
+  /* Scroll container that swallows the scroll chain: the page behind does not scroll, yet its scrollbar
+     stays, so the layout does not jump (hiding the root scrollbar widens the viewport). */
+  overflow: auto;
+  overscroll-behavior: contain;
   cursor: default;
 
   &[open] {
