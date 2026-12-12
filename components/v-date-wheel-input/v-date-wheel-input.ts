@@ -1,8 +1,7 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { VWheelInput, WheelInputSegment } from '@ui-kit/components/v-wheel-input/v-wheel-input';
 import { WheelSelectItem } from '@ui-kit/components/v-wheel-select/v-wheel-select';
-
-const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { V_TEXTS } from '@ui-kit/texts';
 
 function daysInMonth(month: number, year: number): number {
   return new Date(year, month, 0).getDate();
@@ -38,6 +37,8 @@ export class VDateWheelInput {
   // ISO date (YYYY-MM-DD); empty shows today's parts without changing the value until the user picks something.
   public readonly value = model<string>('');
 
+  private readonly texts$$ = inject(V_TEXTS);
+
   protected readonly segmentValues$$ = computed(() => isoToParts(this.value()));
 
   protected readonly segments$$ = computed<WheelInputSegment[]>(() => {
@@ -62,7 +63,7 @@ export class VDateWheelInput {
         id: 'month',
         separatorAfter: '.',
         getItems: (): WheelSelectItem[] =>
-          MONTH_LABELS.map((label, i) => ({ value: String(i + 1).padStart(2, '0'), label })),
+          this.texts$$().monthsShort.map((label, i) => ({ value: String(i + 1).padStart(2, '0'), label })),
       },
       {
         id: 'year',

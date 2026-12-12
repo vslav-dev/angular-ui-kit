@@ -1,10 +1,6 @@
-// Texts for validation errors that come without their own message, by the error's kind.
-const ERROR_MESSAGES: Record<string, string> = {
-  required: 'Обязательноe поле',
-};
+import { VTexts } from '@ui-kit/texts';
 
-const DEFAULT_ERROR_MESSAGE = 'Ошибка';
-
-export function getValidationErrorMessage(kind: string): string {
-  return ERROR_MESSAGES[kind] ?? DEFAULT_ERROR_MESSAGE;
+// Text for a validation error that comes without its own message, by the error's kind.
+export function getValidationErrorMessage(kind: string, texts: VTexts): string {
+  return kind === 'required' ? texts.requiredField : texts.invalidValue;
 }

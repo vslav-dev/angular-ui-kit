@@ -2,6 +2,7 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   model,
   output,
@@ -12,6 +13,7 @@ import {
 import { IconName, VIcon } from '@ui-kit/components/v-icon/v-icon';
 import { VInput } from '@ui-kit/components/v-input/v-input';
 import { VTopLayerDirective } from '@ui-kit/directives/top-layer.directive';
+import { V_TEXTS } from '@ui-kit/texts';
 
 export const ddExpandDirection = {
   Left: 'left',
@@ -69,6 +71,7 @@ export class VDropdown {
   public readonly selectionChangedOutput = output<DropdownItem | null>();
 
   protected readonly inputComponent = viewChild.required<VInput>('inputComponent');
+  protected readonly texts$$ = inject(V_TEXTS);
   protected readonly isSelectMode$$ = computed(() => this.mode() === DropdownMode.Select);
   protected readonly selectedItem$$ = computed(() => {
     const selectedValue = this.selectedValue$$();
@@ -226,7 +229,7 @@ export class VDropdown {
     const exactMatch = this.items().find((item) => item.label.toLowerCase() === this.displayText$$().toLowerCase());
 
     if (!exactMatch) {
-      this.validationError$$.set('Please select a valid option from the list');
+      this.validationError$$.set(this.texts$$().invalidOption);
     } else {
       this.validationError$$.set('');
     }

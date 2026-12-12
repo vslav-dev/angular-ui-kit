@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { getValidationErrorMessage } from '@ui-kit/components/v-input/validators';
+import { V_TEXTS } from '@ui-kit/texts';
 import { CssUnitOrRawValue, resolveCssUnitOrRawValue } from '@ui-kit/types';
 import { VInputAutoSubmitManager, VInputAutoSubmitResult, VInputAutoSubmitState } from './v-input-auto-submit';
 
@@ -104,6 +105,7 @@ export class VInput implements FormValueControl<string>, OnDestroy {
   protected readonly autoSubmitState$$ = signal<VInputAutoSubmitState>(VInputAutoSubmitState.Idle);
 
   private readonly injector = inject(Injector);
+  private readonly texts$$ = inject(V_TEXTS);
   private isImeComposing = false;
   // The last value this input has accounted for, typed by the user or taken from the model; a different model value came from outside.
   private knownValue = '';
@@ -126,7 +128,7 @@ export class VInput implements FormValueControl<string>, OnDestroy {
   private readonly fieldErrorMessage$$ = computed(() => {
     const error = this.errors()[0];
     if (!error) return '';
-    return error.message || getValidationErrorMessage(error.kind);
+    return error.message || getValidationErrorMessage(error.kind, this.texts$$());
   });
 
   protected readonly vInputAutoSubmitState = VInputAutoSubmitState;
