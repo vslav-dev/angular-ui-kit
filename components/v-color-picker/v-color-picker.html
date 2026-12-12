@@ -2,8 +2,8 @@
   <label class="custom">
     <input type="color"
            class="custom-input"
-           aria-label="Custom color"
            [value]="customColorValue$$()"
+           [attr.aria-label]="texts$$().customColor"
            (input)="onCustomColorChange($event)" />
   </label>
 

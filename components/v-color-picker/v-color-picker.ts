@@ -1,4 +1,5 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, model, output } from '@angular/core';
+import { V_TEXTS } from '@ui-kit/texts';
 import { CssUnitOrRawValue, resolveCssUnitOrRawValue } from '@ui-kit/types';
 
 const DEFAULT_PRESETS: string[] = [
@@ -32,6 +33,8 @@ export class VColorPicker {
 
   public readonly value = model<string | null>(null);
   public readonly changedOutput = output<string | null>();
+
+  protected readonly texts$$ = inject(V_TEXTS);
 
   protected readonly swatchSizeString$$ = computed(() => resolveCssUnitOrRawValue(this.swatchSize()));
   protected readonly gapString$$ = computed(() => resolveCssUnitOrRawValue(this.gap()));

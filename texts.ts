@@ -7,6 +7,7 @@ export interface VTexts {
   invalidOption: string;
   requiredField: string;
   invalidValue: string;
+  customColor: string;
   monthsShort: readonly string[];
 }
 
@@ -15,6 +16,7 @@ export const V_TEXTS_EN: VTexts = {
   invalidOption: 'Please select a valid option from the list',
   requiredField: 'Required field',
   invalidValue: 'Error',
+  customColor: 'Custom color',
   monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 
