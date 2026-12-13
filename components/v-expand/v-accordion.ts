@@ -19,6 +19,10 @@ export interface AccordionItemPosition {
   toggle: () => void;
 }
 
+// Accordion ids only need to be unique within the page: a counter does, and unlike
+// crypto.randomUUID() it also works on plain http (a dev server opened from a phone).
+let nextAccordionId = 0;
+
 @Component({
   selector: 'v-accordion',
   template: '<ng-content />',
@@ -34,7 +38,7 @@ export class VAccordion implements OnInit, OnDestroy {
   public readonly items = contentChildren(VExpand, { descendants: false });
 
   private readonly accordionGroupService = inject(AccordionGroupService);
-  private readonly accordionId = crypto.randomUUID();
+  private readonly accordionId = `v-accordion-${nextAccordionId++}`;
 
   private readonly openedIndices$$ = signal<Set<number>>(new Set());
   private readonly previousStates = new Map<number, boolean>();

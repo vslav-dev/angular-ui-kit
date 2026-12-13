@@ -8,6 +8,7 @@ export interface VTexts {
   requiredField: string;
   invalidValue: string;
   customColor: string;
+  clearSelection: string;
   monthsShort: readonly string[];
 }
 
@@ -17,6 +18,7 @@ export const V_TEXTS_EN: VTexts = {
   requiredField: 'Required field',
   invalidValue: 'Error',
   customColor: 'Custom color',
+  clearSelection: 'Clear',
   monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 };
 

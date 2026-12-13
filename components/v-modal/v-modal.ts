@@ -3,19 +3,12 @@ import { VButton } from '@ui-kit/components/v-button/v-button';
 import { MODAL_OPENED_EVENT } from '@ui-kit/directives/top-layer.directive';
 import { CssUnitOrRawValue, resolveCssUnitOrRawValue } from '@ui-kit/types';
 
-export const ModalDeviceType = {
-  Mobile: 'mobile',
-  Desktop: 'desktop',
-} as const;
-
-export type ModalDeviceType = (typeof ModalDeviceType)[keyof typeof ModalDeviceType];
-
 @Component({
   selector: 'v-modal',
   templateUrl: './v-modal.html',
   styleUrl: './v-modal.css',
   host: {
-    '[style.--v-modal-width]': 'width$$()',
+    '[style.--v-modal-width]': 'width()',
     '[style.--v-modal-border-radius]': 'borderRadiusString$$()',
     '[style.--v-modal-padding-x]': 'paddingXString$$()',
     '[style.--v-modal-padding-y]': 'paddingYString$$()',
@@ -23,14 +16,12 @@ export type ModalDeviceType = (typeof ModalDeviceType)[keyof typeof ModalDeviceT
   imports: [VButton],
 })
 export class VModal {
-  public readonly deviceType = input<ModalDeviceType>();
   public readonly isOpen = input<boolean>(false);
   public readonly isCloseButtonVisible = input<boolean>(false);
   // false: the page behind stays visible (transparent backdrop); clicking outside the modal still closes it.
   public readonly isBackdropDimmed = input<boolean>(true);
+  // min(100vw, X): the full width on a phone, X elsewhere.
   public readonly width = input<string>('min(100vw, 400px)');
-  public readonly mobileWidth = input<string>();
-  public readonly desktopWidth = input<string>();
   public readonly borderRadius = input<CssUnitOrRawValue>(2);
   public readonly padding = input<CssUnitOrRawValue>();
   public readonly paddingX = input<CssUnitOrRawValue>();
@@ -38,7 +29,6 @@ export class VModal {
 
   public readonly closeOutput = output<void>();
 
-  protected readonly width$$ = computed(() => this.getFinalWidth());
   protected readonly paddingX$$ = computed(() => this.paddingX() ?? this.padding() ?? 2);
   protected readonly paddingY$$ = computed(() => this.paddingY() ?? this.padding() ?? 2);
 
@@ -81,17 +71,5 @@ export class VModal {
 
   protected closeModal(): void {
     this.closeOutput.emit();
-  }
-
-  private getFinalWidth(): string {
-    const deviceType = this.deviceType();
-
-    if (deviceType === ModalDeviceType.Mobile && this.mobileWidth()) {
-      return this.mobileWidth()!;
-    }
-    if (deviceType === ModalDeviceType.Desktop && this.desktopWidth()) {
-      return this.desktopWidth()!;
-    }
-    return this.width();
   }
 }

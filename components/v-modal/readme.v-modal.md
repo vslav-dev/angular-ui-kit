@@ -18,12 +18,9 @@ Built on a native `<dialog>` opened with `showModal()`, so it lives in the brows
 ## Properties
 
 ```ts
-deviceType: ModalDeviceType   // picks mobileWidth/desktopWidth over width when set
 isOpen: boolean = false
 isCloseButtonVisible: boolean = false
-width: string = 'min(100vw, 400px)'
-mobileWidth: string
-desktopWidth: string
+width: string = 'min(100vw, 400px)'   // min(100vw, X) fits phones and desktops alike
 borderRadius: CssUnitOrRawValue = 2
 padding: CssUnitOrRawValue              // shorthand, fills paddingX/paddingY unless set
 paddingX: CssUnitOrRawValue = 2
@@ -102,11 +99,9 @@ paddingY: CssUnitOrRawValue = 2
   </div>
 </v-modal>
 
-<!-- Device-specific width -->
+<!-- Full width on phones, 480px elsewhere -->
 <v-modal [isOpen]="isModalOpen"
-         [deviceType]="deviceInfoService.isDesktopScreen$$() ? 'desktop' : 'mobile'"
-         mobileWidth="100vw"
-         desktopWidth="480px"
+         width="min(100vw, 480px)"
          (closeOutput)="closeModal()">
   <div>Modal content</div>
 </v-modal>

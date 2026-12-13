@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { IconName, VIcon } from '@ui-kit/components/v-icon/v-icon';
 import { CssUnitOrRawValue, resolveCssUnitOrRawValue } from '@ui-kit/types';
 import { AccordionItemPosition } from './v-accordion';
@@ -55,18 +55,15 @@ export class VExpand {
 
   public readonly borderRadiusString$$ = computed(() => resolveCssUnitOrRawValue(this.borderRadius()));
 
-  private readonly _isExpanded$$ = signal(false);
+  // Follows the isExpanded input and is toggled locally in between. Linked rather than synced by an
+  // effect, so the panel starts in the given state and the first openedOutput reports that state.
+  private readonly _isExpanded$$ = linkedSignal(() => this.isExpanded());
 
   private readonly onExpandedChangeEmitEffect$$ = effect(() => {
     if (!this.isInAccordion$$()) {
       const current = this._isExpanded$$();
       this.openedOutput.emit(new CustomEvent('opened', { detail: current }));
     }
-  });
-
-  private readonly syncIsExpandedEffect$$ = effect(() => {
-    const external = this.isExpanded();
-    this._isExpanded$$.set(external);
   });
 
   public setExpanded(state: boolean): void {
