@@ -55,6 +55,7 @@ export const IconName = {
   KeyboardDoubleArrowRight: 'keyboard_double_arrow_right',
   KeyboardDoubleArrowUp: 'keyboard_double_arrow_up',
   KidStar: 'kid_star',
+  LastPage: 'last_page',
   Leaderboard: 'leaderboard',
   LeftPanelClose: 'left_panel_close',
   LeftPanelOpen: 'left_panel_open',
