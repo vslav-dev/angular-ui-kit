@@ -42,6 +42,25 @@ tabindex: number | string
 
 - `clickOutput: MouseEvent`
 
+## Joined Actions
+
+Use `v-button-group` with sibling `v-button` elements for a shared outline and separate actions.
+Set `ariaLabelInput` on icon-only actions. `ariaExpandedInput` reflects whether an action's related content is open.
+
+```html
+<v-button-group>
+  <v-button surface="flat" [paddingY]="1" (clickOutput)="open()">Open</v-button>
+  <v-button surface="flat"
+            class="v-danger"
+            [paddingY]="1"
+            [isLabelHidden]="true"
+            ariaLabelInput="Delete"
+            (clickOutput)="confirmDelete()">
+    <v-icon v-prefix [name]="Icon.Delete" [size]="6" />
+  </v-button>
+</v-button-group>
+```
+
 ## Examples
 
 ```html

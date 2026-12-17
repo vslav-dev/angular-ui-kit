@@ -37,7 +37,7 @@ button {
   position: relative;
 
   padding: var(--v-button-padding-y, var(--unit-2)) var(--v-button-padding-x, var(--unit-4));
-  border-radius: var(--v-button-border-radius, var(--unit-1));
+  border-radius: var(--v-button-segment-radius, var(--v-button-border-radius, var(--unit-1)));
 
   background: color-mix(in oklab, var(--v-color-surface) calc(var(--v-button-bg-opacity, 1) * 100%), transparent);
   color: var(--v-color-text);

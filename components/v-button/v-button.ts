@@ -60,6 +60,8 @@ export class VButton {
   public readonly textAlign = input<'left' | 'center' | 'right'>();
   public readonly color = input<string>();
   public readonly tabindex = input<number | string | undefined>(undefined);
+  public readonly ariaLabelInput = input<string>();
+  public readonly ariaExpandedInput = input<boolean>();
 
   protected readonly clickOutput = output<MouseEvent>();
 

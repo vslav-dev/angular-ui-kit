@@ -1,6 +1,8 @@
 <button [type]="type()"
         [disabled]="isDisabled()"
         [attr.tabindex]="tabindex() !== undefined ? tabindex() : null"
+        [attr.aria-label]="ariaLabelInput()"
+        [attr.aria-expanded]="ariaExpandedInput()"
         (click)="onButtonClick($event)"
         (pointerdown)="onPointerDown($event)"
         (keydown)="onKeyDown($event)">

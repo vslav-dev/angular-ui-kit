@@ -1,0 +1,38 @@
+v-button-group {
+  display: inline-flex;
+  max-inline-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--v-color-border-subtle);
+  border-radius: var(--unit-2);
+  vertical-align: middle;
+  transition: border-color var(--v-theme-transition-duration, 0.2s) ease;
+}
+
+@media (hover: hover) {
+  v-button-group:hover {
+    border-color: var(--v-outline-hover);
+  }
+}
+
+v-button-group > v-button {
+  --v-button-segment-radius: 0;
+  --v-outline: var(--v-outline-transparent);
+  --v-outline-hover: transparent;
+  min-inline-size: 0;
+}
+
+v-button-group > v-button > button {
+  block-size: 100%;
+}
+
+v-button-group > v-button > button > .btn-text {
+  min-inline-size: 0;
+}
+
+v-button-group > v-button > button:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px solid currentColor;
+  pointer-events: none;
+}
