@@ -4,7 +4,7 @@ Shared Angular UI kit distributed as a git submodule.
 
 ## Live Demo 🚀
 
-- https://vanvakarian.github.io/ui-kit-showcase/
+- https://vslav-dev.github.io/ui-kit-showcase/
 
 ## Installation
 
@@ -18,7 +18,7 @@ The library is expected to be mounted into the host Angular application as:
 From the frontend project root:
 
 ```bash
-git submodule add git@github.com:VanVakarian/angular-ui-kit.git src/ui-kit
+git submodule add git@github.com:vslav-dev/angular-ui-kit.git src/ui-kit
 ```
 
 Expected `.gitmodules` entry:
@@ -26,7 +26,7 @@ Expected `.gitmodules` entry:
 ```ini
 [submodule "src/ui-kit"]
     path = src/ui-kit
-    url = git@github.com:VanVakarian/angular-ui-kit.git
+    url = git@github.com:vslav-dev/angular-ui-kit.git
 ```
 
 Fresh clone must use:
