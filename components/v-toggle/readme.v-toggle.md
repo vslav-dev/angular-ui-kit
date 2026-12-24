@@ -1,6 +1,6 @@
 # V-Toggle
 
-Segmented toggle control built on top of the card and button styles. Supports single or multiple selection and stretches items to the full width.
+Segmented toggle control built on top of the card and button styles. Supports single or multiple selection and stretches items to the full width. Items that do not fit in one row wrap to the next one, and every row is filled to its full width.
 
 ## Basic Usage
 

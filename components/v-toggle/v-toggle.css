@@ -10,8 +10,10 @@
   width: 100%;
 }
 
+/* Buttons whose labels do not fit in one row move to the next one; every row is filled to its full width. */
 .toggle-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   width: 100%;
   gap: var(--v-toggle-gap, var(--unit-1));
@@ -26,5 +28,5 @@
 }
 
 .v-toggle-fit .toggle-button {
-  flex: 0 0 auto;
+  flex: 1 0 auto;
 }
